@@ -5,6 +5,7 @@ import com.fazecast.jSerialComm.SerialPortDataListener;
 import com.fazecast.jSerialComm.SerialPortEvent;
 import org.example.modbudslavedesktopproject.Modbus.CRC16;
 import org.example.modbudslavedesktopproject.Modbus.ModbusFrame;
+import org.example.modbudslavedesktopproject.Models.ModbusListener;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
@@ -14,7 +15,7 @@ public class ModbusService {
     private static final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
     private static long lastByteTime = 0;
     private static final long FRAME_TIMEOUT_MS = 10; // pode ajustar depois
-
+    private static final List<ModbusListener> listeners = new ArrayList<>();
 
     public static void startSlave(SerialPort port) {
 
@@ -75,7 +76,7 @@ public class ModbusService {
                         frame = buffer.toByteArray();
                         buffer.reset();
                     }
-
+                    notifyRequest(frame);
                     // aqui SIM temos frame "fechado"
                     handleFrame(frame, port);
 
@@ -102,6 +103,7 @@ public class ModbusService {
 
         if (res != null) {
             port.writeBytes(res, res.length);
+            notifyResponse(res);
         }
     }
 
@@ -113,19 +115,40 @@ public class ModbusService {
                 res = ModbusFrame.buildReadCoilsResponse(
                         req
                 );
+                break;
 
             case 3:
                 res = ModbusFrame.buildReadHoldingRegistersResponse(
                         req
                 );
                 break;
-//            case 15:
-//                res = ModbusFrame.buildWriteMultipleCoilsResponse(
-//                        req
-//                );
+            case 15:
+                res = ModbusFrame.buildWriteMultipleCoilsResponse(
+                        req
+                );
+                break;
             default:
                 return null;
         }
         return res;
+    }
+
+    public static void addListener(ModbusListener listener) {
+        listeners.add(listener);
+    }
+    public static void removeListener(ModbusListener listener){
+        listeners.remove(listener);
+    }
+
+    private static void notifyRequest(byte[] req) {
+        for (ModbusListener listener : listeners) {
+            listener.onRequestReceived(req);
+        }
+    }
+
+    private static void notifyResponse(byte[] res) {
+        for (ModbusListener listener : listeners) {
+            listener.onResponseSent(res);
+        }
     }
 }

@@ -1,5 +1,6 @@
 package org.example.modbudslavedesktopproject.Controllers;
 
+import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -17,8 +18,10 @@ import org.example.modbudslavedesktopproject.Data.SlaveData;
 import org.example.modbudslavedesktopproject.HelloApplication;
 import org.example.modbudslavedesktopproject.Models.CoilsRow;
 import org.example.modbudslavedesktopproject.Models.HoldingRegisterRow;
+import org.example.modbudslavedesktopproject.Models.ModbusListener;
+import org.example.modbudslavedesktopproject.Services.ModbusService;
 
-public class CoilStatusController {
+public class CoilStatusController implements ModbusListener {
 
     @FXML
     private GridPane gridCoils;
@@ -46,12 +49,14 @@ public class CoilStatusController {
         configureTable(table2);
         configureTable(table3);
         configureTable(table4);
-        generateHoldingRegisters();
+        generateCoils();
+        ModbusService.addListener(this);
     }
 
     @FXML
     public void irParaMain(ActionEvent event){
         try{
+            ModbusService.removeListener(this);
             Stage janela = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
             janela.close();
 
@@ -67,7 +72,7 @@ public class CoilStatusController {
         }
     }
 
-    public void generateHoldingRegisters(){
+    public void generateCoils(){
         int startIndex =
                 currentPage * REGISTERS_PER_PAGE;
 
@@ -92,7 +97,7 @@ public class CoilStatusController {
         );
 
         int startAddress =
-                40000 + startIndex;
+                10000 + startIndex;
 
         int endAddress =
                 Math.min(
@@ -183,7 +188,7 @@ public class CoilStatusController {
 
             currentPage++;
 
-            generateHoldingRegisters();
+            generateCoils();
         }
     }
 
@@ -194,8 +199,16 @@ public class CoilStatusController {
 
             currentPage--;
 
-            generateHoldingRegisters();
+            generateCoils();
         }
     }
 
+    @Override
+    public void onRequestReceived(byte[] req) {
+    }
+
+    @Override
+    public void onResponseSent(byte[] res) {
+        Platform.runLater(this::generateCoils);
+    }
 }

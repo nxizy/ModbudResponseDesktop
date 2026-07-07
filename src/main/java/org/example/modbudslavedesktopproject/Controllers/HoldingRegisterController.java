@@ -161,7 +161,7 @@ public class HoldingRegisterController {
             rows.add(
                     HoldingRegisterRow.builder()
                             .index(i)
-                            .address(40001 + i)
+                            .address(40000 + i)
                             .value(SlaveData.holdingRegisters[i])
                             .build()
                     );
