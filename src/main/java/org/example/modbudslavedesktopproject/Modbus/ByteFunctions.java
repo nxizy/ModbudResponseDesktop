@@ -2,10 +2,11 @@ package org.example.modbudslavedesktopproject.Modbus;
 
 import java.util.Arrays;
 
-public class CRC16 {
-    private CRC16(){};
+public class ByteFunctions {
+    private ByteFunctions(){};
 
-    public static int calculate(byte[] data){
+    //Calcular CRC
+    public static int calculateCRC(byte[] data){
         //Cria a variavel CRC em 65535 ou 1111 1111 1111 1111 em binario
         // (valor inicial padrao do CRC16 Modbus)
         int crc = 0xFFFF;
@@ -42,14 +43,10 @@ public class CRC16 {
         byte[] data = Arrays.copyOf(res, length - 2);
 
         //calcula o CRC internamente
-        int calculatedCRC = calculate(data);
+        int calculatedCRC = calculateCRC(data);
 
         //Ve se o CRC calculado bate com o recebido
         return receivedCRC == calculatedCRC;
-    }
-
-    public static boolean isExceptionResponse(byte[] res){
-        return (res[1] & 0x80) != 0;
     }
 
     //Pega o byte inferior
@@ -66,5 +63,3 @@ public class CRC16 {
         return ((high & 0xFF) << 8) | ((low & 0xFF));
     }
 }
-
-

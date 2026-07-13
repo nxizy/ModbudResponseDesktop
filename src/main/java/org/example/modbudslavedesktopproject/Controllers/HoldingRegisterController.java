@@ -8,10 +8,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
@@ -41,7 +38,10 @@ public class HoldingRegisterController {
 
     private static final int REGISTERS_PER_PAGE = REGISTERS_PER_SECTION * SECTIONS;
 
+    @FXML private TextField modeSelected;
+
     public void initialize(){
+        modeSelected.setText("Modo "+ AppContext.getInstance().getManager().getService().whichProtocol() + " selecionado!");
         configureTable(table1);
         configureTable(table2);
         configureTable(table3);

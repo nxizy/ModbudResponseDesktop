@@ -5,10 +5,17 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.example.modbudslavedesktopproject.HelloApplication;
 
 public class MainController {
+
+    @FXML private TextField modeSelected;
+
+    public void initialize() {
+        modeSelected.setText("Modo "+ AppContext.getInstance().getManager().getService().whichProtocol() + " selecionado!");
+    }
 
     @FXML
     public void irParaCoilStatus(ActionEvent event){

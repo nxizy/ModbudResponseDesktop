@@ -1,5 +1,6 @@
 package org.example.modbudslavedesktopproject.Controllers;
 
+import com.fazecast.jSerialComm.SerialPort;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
@@ -9,17 +10,19 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 import org.example.modbudslavedesktopproject.Data.SlaveData;
 import org.example.modbudslavedesktopproject.HelloApplication;
 import org.example.modbudslavedesktopproject.Models.CoilsRow;
-import org.example.modbudslavedesktopproject.Models.HoldingRegisterRow;
 import org.example.modbudslavedesktopproject.Models.ModbusListener;
-import org.example.modbudslavedesktopproject.Services.ModbusService;
+import org.example.modbudslavedesktopproject.Services.RTUService;
+import org.example.modbudslavedesktopproject.Services.SerialService;
+import org.example.modbudslavedesktopproject.Services.TCPService;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CoilStatusController implements ModbusListener {
 
@@ -35,28 +38,26 @@ public class CoilStatusController implements ModbusListener {
     private TableView<CoilsRow> table4;
     @FXML
     private Label lblPage;
-
     private int currentPage = 0;
-
     private static final int REGISTERS_PER_SECTION = 25;
-
     private static final int SECTIONS = 4;
-
     private static final int REGISTERS_PER_PAGE = REGISTERS_PER_SECTION * SECTIONS;
+    @FXML private TextField modeSelected;
+
 
     public void initialize(){
+        modeSelected.setText("Modo "+ AppContext.getInstance().getManager().getService().whichProtocol() + " selecionado!");
         configureTable(table1);
         configureTable(table2);
         configureTable(table3);
         configureTable(table4);
         generateCoils();
-        ModbusService.addListener(this);
+        AppContext.getInstance().getManager().getService().addListener(this);
     }
 
     @FXML
     public void irParaMain(ActionEvent event){
         try{
-            ModbusService.removeListener(this);
             Stage janela = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
             janela.close();
 
